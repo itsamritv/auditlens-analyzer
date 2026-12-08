@@ -93,6 +93,13 @@ st.markdown(f"""
     .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label, .stApp span {{
         color: {text_main};
     }}
+    [data-testid="stSidebar"] {{
+        background-color: {card_bg};
+        border-right: 1px solid {border_col};
+    }}
+    [data-testid="stHeader"] {{
+        background-color: transparent;
+    }}
     .hero-banner {{
         background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
         padding: 1.75rem 2rem;
