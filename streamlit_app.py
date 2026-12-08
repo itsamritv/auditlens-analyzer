@@ -10,137 +10,17 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# --- CUSTOM EXECUTIVE STYLING (CSS) ---
-st.markdown("""
-<style>
-    /* Main background & typography */
-    .stApp {
-        background-color: #F8FAFC;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    
-    /* Top Hero Banner */
-    .hero-banner {
-        background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
-        padding: 1.75rem 2rem;
-        border-radius: 14px;
-        color: white;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
-    }
-    .hero-title {
-        font-size: 1.75rem;
-        font-weight: 700;
-        margin: 0;
-        letter-spacing: -0.02em;
-    }
-    .hero-subtitle {
-        font-size: 0.95rem;
-        color: #CBD5E1;
-        margin-top: 0.35rem;
-    }
-    .badge-pill {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        padding: 0.2rem 0.7rem;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 500;
-        margin-right: 0.4rem;
-        margin-top: 0.75rem;
-        color: #F8FAFC;
-    }
-
-    /* Custom KPI Cards */
-    .kpi-card {
-        background: white;
-        padding: 1.2rem 1.3rem;
-        border-radius: 12px;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-    .kpi-label {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #64748B;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-    }
-    .kpi-value {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: #0F172A;
-        margin: 0.25rem 0;
-    }
-    .kpi-delta-pos { font-size: 0.82rem; font-weight: 600; color: #059669; }
-    .kpi-delta-neg { font-size: 0.82rem; font-weight: 600; color: #DC2626; }
-    .kpi-delta-neu { font-size: 0.82rem; font-weight: 500; color: #475569; }
-
-    /* Risk Cards */
-    .risk-card-high {
-        background: #FEF2F2;
-        border-left: 5px solid #DC2626;
-        border-top: 1px solid #FECACA;
-        border-right: 1px solid #FECACA;
-        border-bottom: 1px solid #FECACA;
-        padding: 1rem 1.25rem;
-        border-radius: 10px;
-        margin-bottom: 0.85rem;
-    }
-    .risk-card-med {
-        background: #FFFBEB;
-        border-left: 5px solid #D97706;
-        border-top: 1px solid #FDE68A;
-        border-right: 1px solid #FDE68A;
-        border-bottom: 1px solid #FDE68A;
-        padding: 1rem 1.25rem;
-        border-radius: 10px;
-        margin-bottom: 0.85rem;
-    }
-    .risk-card-info {
-        background: #EFF6FF;
-        border-left: 5px solid #2563EB;
-        border-top: 1px solid #BFDBFE;
-        border-right: 1px solid #BFDBFE;
-        border-bottom: 1px solid #BFDBFE;
-        padding: 1rem 1.25rem;
-        border-radius: 10px;
-        margin-bottom: 0.85rem;
-    }
-    .risk-title {
-        font-weight: 700;
-        font-size: 0.95rem;
-        color: #0F172A;
-        margin-bottom: 0.3rem;
-    }
-    .risk-body {
-        font-size: 0.88rem;
-        color: #334155;
-        line-height: 1.45;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-# --- HERO HEADER ---
-st.markdown("""
-<div class="hero-banner">
-    <div class="hero-title">AuditLens — Financial Ratio & Audit Red-Flag Analyzer</div>
-    <div class="hero-subtitle">Automated Analytical Procedures, Schedule III Variance Engine & Working Capital Risk Diagnostics</div>
-    <div>
-        <span class="badge-pill">Companies Act Schedule III</span>
-        <span class="badge-pill">SA 520 Analytical Procedures</span>
-        <span class="badge-pill">SA 315 Risk Assessment</span>
-        <span class="badge-pill">CARO 2020 Checks</span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-# --- SIDEBAR: FINANCIAL INPUTS ---
+# --- SIDEBAR: THEME & FINANCIAL INPUTS ---
 with st.sidebar:
+    ui_mode = st.radio(
+        "Appearance Mode",
+        ["Auto (Follow Browser)", "Executive Light", "Midnight Dark"],
+        horizontal=False,
+    )
+    st.divider()
     st.markdown("### Financial Statement Inputs")
     st.caption("All figures in **₹ Lakhs**. Modify values below to test live audit flags.")
-    
+
     client_name = st.text_input("Entity / Client Name", value="Apex Precision Components Pvt. Ltd.")
     fy_label = st.selectbox("Financial Year", ["FY 2025-26 vs FY 2024-25", "FY 2024-25 vs FY 2023-24"])
 
@@ -175,6 +55,153 @@ with st.sidebar:
         cl_py = st.number_input("Current Liabilities (PY)", value=290.0, min_value=0.0, step=10.0)
         ap_cy = st.number_input("Trade Payables (CY)", value=230.0, min_value=0.0, step=10.0)
         ap_py = st.number_input("Trade Payables (PY)", value=160.0, min_value=0.0, step=10.0)
+
+# --- THEME VARIABLES ---
+if ui_mode == "Executive Light":
+    app_bg, card_bg, border_col, text_main, text_muted, plot_bg = (
+        "#F8FAFC", "#FFFFFF", "#E2E8F0", "#0F172A", "#475569", "white"
+    )
+    high_bg, med_bg, info_bg = "#FEF2F2", "#FFFBEB", "#EFF6FF"
+    plotly_template = "plotly_white"
+elif ui_mode == "Midnight Dark":
+    app_bg, card_bg, border_col, text_main, text_muted, plot_bg = (
+        "#0B1120", "#1E293B", "#334155", "#F8FAFC", "#CBD5E1", "#1E293B"
+    )
+    high_bg, med_bg, info_bg = "rgba(220, 38, 38, 0.16)", "rgba(217, 119, 6, 0.16)", "rgba(37, 99, 235, 0.16)"
+    plotly_template = "plotly_dark"
+else:
+    # Adaptive to Streamlit's active theme
+    app_bg, card_bg, border_col, text_main, text_muted, plot_bg = (
+        "var(--background-color)",
+        "var(--secondary-background-color)",
+        "rgba(128, 128, 128, 0.25)",
+        "var(--text-color)",
+        "var(--text-color)",
+        "rgba(0,0,0,0)",
+    )
+    high_bg, med_bg, info_bg = "rgba(220, 38, 38, 0.12)", "rgba(217, 119, 6, 0.12)", "rgba(37, 99, 235, 0.12)"
+    plotly_template = "plotly"
+
+# --- CUSTOM STYLING (CSS) ---
+st.markdown(f"""
+<style>
+    .stApp {{
+        background-color: {app_bg};
+        color: {text_main};
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }}
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label, .stApp span {{
+        color: {text_main};
+    }}
+    .hero-banner {{
+        background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+        padding: 1.75rem 2rem;
+        border-radius: 14px;
+        color: #FFFFFF !important;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+    }}
+    .hero-title {{
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 0;
+        color: #FFFFFF !important;
+    }}
+    .hero-subtitle {{
+        font-size: 0.95rem;
+        color: #CBD5E1 !important;
+        margin-top: 0.35rem;
+    }}
+    .badge-pill {{
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        padding: 0.2rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        margin-right: 0.4rem;
+        margin-top: 0.75rem;
+        color: #F8FAFC !important;
+    }}
+    .kpi-card {{
+        background: {card_bg};
+        padding: 1.2rem 1.3rem;
+        border-radius: 12px;
+        border: 1px solid {border_col};
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }}
+    .kpi-label {{
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: {text_muted};
+        opacity: 0.8;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }}
+    .kpi-value {{
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: {text_main};
+        margin: 0.25rem 0;
+    }}
+    .kpi-delta-pos {{ font-size: 0.82rem; font-weight: 600; color: #10B981 !important; }}
+    .kpi-delta-neg {{ font-size: 0.82rem; font-weight: 600; color: #EF4444 !important; }}
+    .risk-card-high {{
+        background: {high_bg};
+        border-left: 5px solid #DC2626;
+        border: 1px solid rgba(220, 38, 38, 0.35);
+        border-left-width: 5px;
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        margin-bottom: 0.85rem;
+    }}
+    .risk-card-med {{
+        background: {med_bg};
+        border-left: 5px solid #D97706;
+        border: 1px solid rgba(217, 119, 6, 0.35);
+        border-left-width: 5px;
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        margin-bottom: 0.85rem;
+    }}
+    .risk-card-info {{
+        background: {info_bg};
+        border-left: 5px solid #2563EB;
+        border: 1px solid rgba(37, 99, 235, 0.35);
+        border-left-width: 5px;
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        margin-bottom: 0.85rem;
+    }}
+    .risk-title {{
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: {text_main};
+        margin-bottom: 0.3rem;
+    }}
+    .risk-body {{
+        font-size: 0.88rem;
+        color: {text_main};
+        opacity: 0.92;
+        line-height: 1.45;
+    }}
+</style>
+""", unsafe_allow_html=True)
+
+# --- HERO HEADER ---
+st.markdown("""
+<div class="hero-banner">
+    <div class="hero-title">AuditLens — Financial Ratio & Audit Red-Flag Analyzer</div>
+    <div class="hero-subtitle">Automated Analytical Procedures, Schedule III Variance Engine & Working Capital Risk Diagnostics</div>
+    <div>
+        <span class="badge-pill">Companies Act Schedule III</span>
+        <span class="badge-pill">SA 520 Analytical Procedures</span>
+        <span class="badge-pill">SA 315 Risk Assessment</span>
+        <span class="badge-pill">CARO 2020 Checks</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 # --- CALCULATIONS ---
 def safe_div(n, d):
@@ -346,16 +373,17 @@ with tab2:
             name="Current Year",
             x=chart_df["Ratio Name"],
             y=chart_df["Current Year"],
-            marker_color="#1E3A8A"
+            marker_color="#2563EB"
         ))
         fig1.update_layout(
+            template=plotly_template,
             barmode="group",
             height=380,
             margin=dict(l=10, r=10, t=20, b=10),
-            paper_bgcolor="white",
-            plot_bgcolor="white",
+            paper_bgcolor=plot_bg,
+            plot_bgcolor=plot_bg,
             legend=dict(orientation="h", y=1.12),
-            yaxis=dict(gridcolor="#F1F5F9", title="Multiple (x)")
+            yaxis=dict(title="Multiple (x)")
         )
         st.plotly_chart(fig1, use_container_width=True)
 
@@ -363,7 +391,13 @@ with tab2:
         st.markdown("#### Earnings vs. Cash Flow & Working Capital (₹ Lakhs)")
         metrics_labels = ["Revenue", "EBITDA/EBIT", "Net Profit (PAT)", "Operating Cash Flow", "Trade Receivables"]
         cy_vals = [rev_cy, ebit_cy, pat_cy, cfo_cy, ar_cy]
-        colors = ["#1E3A8A", "#2563EB", "#059669", "#D97706" if cfo_cy < pat_cy * 0.5 else "#059669", "#DC2626" if ar_growth > rev_growth + 15 else "#475569"]
+        colors = [
+            "#1E3A8A",
+            "#2563EB",
+            "#10B981",
+            "#D97706" if cfo_cy < pat_cy * 0.5 else "#10B981",
+            "#DC2626" if ar_growth > rev_growth + 15 else "#64748B",
+        ]
 
         fig2 = go.Figure(go.Bar(
             x=metrics_labels,
@@ -373,11 +407,12 @@ with tab2:
             textposition="outside"
         ))
         fig2.update_layout(
+            template=plotly_template,
             height=380,
             margin=dict(l=10, r=10, t=20, b=10),
-            paper_bgcolor="white",
-            plot_bgcolor="white",
-            yaxis=dict(gridcolor="#F1F5F9", title="₹ in Lakhs")
+            paper_bgcolor=plot_bg,
+            plot_bgcolor=plot_bg,
+            yaxis=dict(title="₹ in Lakhs")
         )
         st.plotly_chart(fig2, use_container_width=True)
 
